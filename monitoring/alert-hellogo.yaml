@@ -1,0 +1,18 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: hellogo
+  namespace: demo-logs
+  labels:
+    release: kps
+spec:
+  groups:
+    - name: hellogo
+      rules:
+        - alert: HellogoReplicasUnavailable
+          expr: kube_deployment_status_replicas_unavailable{namespace="demo-logs", deployment="hellogo"} > 0
+          for: 1m
+          labels:
+            severity: warning
+          annotations:
+            summary: "hellogo: недоступно реплик: {{ $value }}"

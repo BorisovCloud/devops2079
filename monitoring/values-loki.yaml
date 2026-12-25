@@ -1,0 +1,37 @@
+# values-loki.yaml — учебный стенд: один процесс Loki, индекс и чанки на PVC, без S3, без кэшей и без вспомогательных подов
+deploymentMode: Monolithic
+loki:
+  auth_enabled: false              # один «тенант», без заголовка X-Scope-OrgID
+  commonConfig:
+    replication_factor: 1
+  storage:
+    type: filesystem               # чанки и индекс — на диске пода (PVC ниже); в проде — S3 / Azure Blob / GCS
+  schemaConfig:                    # схема индекса обязательна: без неё чарт не стартует
+    configs:
+      - from: "2024-04-01"
+        store: tsdb
+        object_store: filesystem
+        schema: v13
+        index:
+          prefix: index_
+          period: 24h
+singleBinary:
+  replicas: 1
+  persistence:
+    size: 5Gi
+write:                             # компоненты режима SimpleScalable выключены: чарт один на три режима
+  replicas: 0
+read:
+  replicas: 0
+backend:
+  replicas: 0
+gateway:
+  enabled: false                   # nginx-прокси перед Loki не нужен: Grafana и Alloy ходят в svc/loki напрямую
+test:
+  enabled: false
+lokiCanary:
+  enabled: false
+chunksCache:
+  enabled: false
+resultsCache:
+  enabled: false

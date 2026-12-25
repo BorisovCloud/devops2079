@@ -1,0 +1,46 @@
+# hellogo с JSON-логами: одна строка на каждый запрос
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: demo-logs
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hellogo
+  namespace: demo-logs
+  labels:
+    app.kubernetes.io/name: hellogo
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: hellogo
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: hellogo
+    spec:
+      containers:
+        - name: hellogo
+          image: ghcr.io/borisovcloud/devops2079/hellogo:latest
+          imagePullPolicy: Always
+          env:
+            - name: GREETING
+              value: class
+          ports:
+            - name: http
+              containerPort: 8080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: hellogo
+  namespace: demo-logs
+spec:
+  selector:
+    app.kubernetes.io/name: hellogo
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
